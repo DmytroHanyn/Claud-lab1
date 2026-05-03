@@ -1,11 +1,11 @@
 const AWS = require("aws-sdk");
-const db = new AWS.DynamoDB();
+const db = new AWS.DynamoDB.DocumentClient();
 
 exports.handler = async (event) => {
-  const body = JSON.parse(event.body);
-  await db.deleteItem({
+  await db.delete({
     TableName: "courses",
-    Key: { id: { S: body.id } }
+    Key: { id: event.id }
   }).promise();
+
   return { message: "deleted" };
 };

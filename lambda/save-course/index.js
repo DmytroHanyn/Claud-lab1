@@ -1,14 +1,28 @@
 const AWS = require("aws-sdk");
-const db = new AWS.DynamoDB();
+const db = new AWS.DynamoDB.DocumentClient();
 
 exports.handler = async (event) => {
-  const body = JSON.parse(event.body);
-  await db.putItem({
+  // Генеруємо id з назви курсу (як у документі)
+  const id = event.title.replace(/ /g, "-").toLowerCase();
+
+  await db.put({
     TableName: "courses",
     Item: {
-      id: { S: body.id },
-      title: { S: body.title }
+      id:        id,
+      title:     event.title,
+      authorId:  event.authorId,
+      length:    event.length,
+      category:  event.category,
+      watchHref: `http://www.pluralsight.com/courses/${id}`
     }
   }).promise();
-  return { message: "saved" };
+
+  return {
+    id:        id,
+    title:     event.title,
+    authorId:  event.authorId,
+    length:    event.length,
+    category:  event.category,
+    watchHref: `http://www.pluralsight.com/courses/${id}`
+  };
 };

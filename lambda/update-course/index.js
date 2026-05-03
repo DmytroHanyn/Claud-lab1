@@ -1,15 +1,15 @@
 const AWS = require("aws-sdk");
-const db = new AWS.DynamoDB();
+const db = new AWS.DynamoDB.DocumentClient();
 
 exports.handler = async (event) => {
-  const body = JSON.parse(event.body);
-  await db.updateItem({
+  await db.update({
     TableName: "courses",
-    Key: { id: { S: body.id } },
+    Key: { id: event.id },
     UpdateExpression: "SET title = :t",
     ExpressionAttributeValues: {
-      ":t": { S: body.title }
+      ":t": event.title
     }
   }).promise();
+
   return { message: "updated" };
 };

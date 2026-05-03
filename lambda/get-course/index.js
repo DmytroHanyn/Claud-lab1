@@ -1,11 +1,11 @@
 const AWS = require("aws-sdk");
-const db = new AWS.DynamoDB();
+const db = new AWS.DynamoDB.DocumentClient();
 
 exports.handler = async (event) => {
-  const body = JSON.parse(event.body);
-  const data = await db.getItem({
+  const result = await db.get({
     TableName: "courses",
-    Key: { id: { S: body.id } }
+    Key: { id: event.id }
   }).promise();
-  return data.Item;
+
+  return result.Item || { message: "Course not found" };
 };
